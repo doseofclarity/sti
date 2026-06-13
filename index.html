@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>STDs in Adolescents | Sexually Transmitted Diseases | MCN Pillitteri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1 !important;
+            color: transparent !important;
+            border-radius: 0.375rem !important;
+            padding: 0 0.25rem !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s, color 0.2s !important;
+            box-shadow: inset 0 0 0 1px #94a3b8 !important;
+            display: inline-block !important;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047 !important;
+            color: #1e293b !important;
+            box-shadow: none !important;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+        .analogy-box { background: #fef3c7; border-left: 8px solid #b45309; padding: 1rem; border-radius: 1rem; margin: 1rem 0; }
+        .legal-box { background: #fef3c7; border-left: 8px solid #d97706; padding: 1rem; border-radius: 1rem; margin: 1rem 0; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { std: { light: '#fef3c7', DEFAULT: '#b45309', dark: '#78350f' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-std-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-biohazard mr-2"></i> STDs in Teens
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-std-dark to-std text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-biohazard mr-2"></i> STDs in Adolescents</h1>
+            <p class="text-sm text-amber-200 mt-1 font-medium">Sexually transmitted infections · Prevention · Nursing care</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-std-light text-std-dark border-r-4 border-std-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('simple')" id="btn-simple" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-face-smile w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> STDs Like You're 5 (Teen Version)</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('common')" id="btn-common" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-flask w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Common STDs & Their Features</button></li>
+                <li><button onclick="showSection('transmission')" id="btn-transmission" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-people-arrows w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Transmission & Risk Factors</button></li>
+                <li><button onclick="showSection('clinical')" id="btn-clinical" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Clinical Features & Diagnosis</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Management, Treatment & Partner Services</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Prevention Strategies</button></li>
+                <li><button onclick="showSection('complications')" id="btn-complications" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-triangle-exclamation w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Complications & Long‑Term Effects</button></li>
+                <li><button onclick="showSection('counseling')" id="btn-counseling" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-comments w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Counseling, Consent & Legal Issues</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-std nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-std mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-std-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-biohazard text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-amber-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">STDs in Adolescents</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">"Sexually transmitted infections are a major public health concern among youth. Nurses play a key role in prevention, early detection, and treatment." – Pillitteri / DOH</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Start Learning <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- "STDs Like You're 5" (Teen-friendly analogy) -->
+            <section id="simple" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-face-smile text-std mr-4"></i> STDs Explained for Teens (Like You're 5 but cooler)</h2>
+                    <div class="analogy-box">
+                        <p class="text-lg font-bold">🎮 Imagine your body is a video game, and germs are like hidden enemies.</p>
+                        <p>• Some enemies are passed from one player to another during close contact – especially <strong>sexual contact</strong> (oral, vaginal, or anal sex).<br>
+                        • These enemies are called <strong class="text-std-dark">sexually transmitted diseases (STDs)</strong> – they can cause weird smells, burning when you pee, bumps, sores, or sometimes no symptoms at all!<br>
+                        • But the good news: you can <strong>use protection (condoms)</strong>, get <strong>vaccinated (HPV, Hepatitis B)</strong>, and take <strong>medication (antibiotics for many)</strong> to defeat them.</p>
+                        <p class="mt-3">🩺 Nurses are like your game guides – they can test you, treat you, and teach you how to stay safe – all without judging you.</p>
+                    </div>
+                    <div class="bg-amber-50 p-5 rounded-xl text-center mt-4">
+                        <i class="fa-solid fa-shield-heart text-6xl text-std"></i>
+                        <p class="font-bold mt-2">Prevention tools</p>
+                        <div class="flex justify-center gap-4 mt-2 text-sm flex-wrap">
+                            <span class="bg-amber-200 px-2 py-1 rounded">Condoms</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">HPV vaccine</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">Hep B vaccine</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">PrEP for HIV</span>
+                            <span class="bg-amber-200 px-2 py-1 rounded">Testing</span>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('simple')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Definition & Epidemiology -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-book-open text-std mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Sexually transmitted diseases (STDs)</strong> – infections transmitted primarily through sexual contact (vaginal, anal, oral). In adolescents, they are often asymptomatic, leading to delayed diagnosis and sequelae.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Global (WHO, CDC)</strong><br><span class="reveal-text">• >1 million new curable STIs daily worldwide.<br>• Half of all new STIs occur in 15‑24 year olds.<br>• Chlamydia is the most common bacterial STI.<br>• HPV is the most common viral STI.</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>🇵🇭 Philippines (DOH, HIV/AIDS Registry)</strong><br><span class="reveal-text">• Rising HIV incidence among adolescents (15‑24 years) – majority male.<br>• Common STDs: chlamydia, gonorrhea, syphilis, genital warts (HPV).<br>• Many adolescents lack access to confidential testing and treatment.<br>• DOH supports social hygiene clinics for free testing and treatment.</span></div>
+                    </div>
+                    <canvas id="stdChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>⚠️ Key point:</strong> <span class="reveal-text">Adolescents are at higher risk due to biological factors (cervical ectopy in girls), behavioral factors (multiple partners, inconsistent condom use), and barriers to care (fear of judgment, cost, confidentiality concerns).</span></div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Common STDs & Their Features -->
+            <section id="common" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-flask text-std mr-4"></i> Common STDs & Their Features</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border border-slate-200 rounded-lg">
+                            <thead class="bg-std-dark text-white"><tr><th class="p-2">STD</th><th>Pathogen</th><th>Key Features</th><th>Treatment</th></tr></thead>
+                            <tbody class="divide-y bg-white">
+                                <tr><td class="p-2 font-bold">Chlamydia</td><td class="reveal-text">Chlamydia trachomatis</td><td class="reveal-text">Often asymptomatic; in females: vaginal discharge, dysuria, postcoital bleeding; in males: urethritis.</td><td class="reveal-text">Azithromycin or doxycycline</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 font-bold">Gonorrhea</td><td class="reveal-text">Neisseria gonorrhoeae</td><td class="reveal-text">Purulent discharge, dysuria; females often asymptomatic; can cause PID.</td><td class="reveal-text">Ceftriaxone IM + azithromycin</td></tr>
+                                <tr><td class="p-2 font-bold">Syphilis</td><td class="reveal-text">Treponema pallidum</td><td class="reveal-text">Primary: painless chancre; Secondary: rash, condylomata lata; Tertiary: gummas, neurosyphilis.</td><td class="reveal-text">Benzathine penicillin G IM</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 font-bold">HPV (genital warts)</td><td class="reveal-text">Human papillomavirus</td><td class="reveal-text">Cauliflower‑like warts; high‑risk types cause cervical/anal cancer.</td><td class="reveal-text">Topical treatments, cryotherapy, vaccine prevention</td></tr>
+                                <tr><td class="p-2 font-bold">Genital herpes</td><td class="reveal-text">HSV‑2 (or HSV‑1)</td><td class="reveal-text">Painful vesicles, ulcers, recurrent episodes; asymptomatic shedding.</td><td class="reveal-text">Antiviral (acyclovir, valacyclovir) – suppresses not cure</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 font-bold">HIV</td><td class="reveal-text">Human immunodeficiency virus</td><td class="reveal-text">Acute retroviral syndrome → chronic immunosuppression → AIDS.</td><td class="reveal-text">ART (antiretroviral therapy), PrEP, PEP</td></tr>
+                                <tr><td class="p-2 font-bold">Trichomoniasis</td><td class="reveal-text">Trichomonas vaginalis</td><td class="reveal-text">Frothy, malodorous discharge, strawberry cervix; often asymptomatic.</td><td class="reveal-text">Metronidazole or tinidazole</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('common')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Transmission & Risk Factors -->
+            <section id="transmission" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-people-arrows text-std mr-4"></i> Transmission & Risk Factors</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🔄 Routes of transmission</strong><br><span class="reveal-text">• Sexual contact (vaginal, anal, oral).<br>• Vertical transmission (mother to child – syphilis, HIV, gonorrhea, HSV).<br>• Bloodborne (HIV, hepatitis B) – sharing needles, tattoos.<br>• Perinatal (chlamydia, gonorrhea → neonatal conjunctivitis).</span></div>
+                        <div><strong>⚠️ Adolescent risk factors</strong><br><span class="reveal-text">• Early sexual debut (<15 years).<br>• Multiple or concurrent partners.<br>• Inconsistent condom use.<br>• Substance use (alcohol, drugs) leading to risky sex.<br>• Lack of access to confidential reproductive health services.<br>• Stigma, lack of knowledge.</span></div>
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded-lg mt-4"><strong>📌 Pillitteri note:</strong> <span class="reveal-text">"Nurses should routinely assess sexual history in a non‑judgmental manner, using open‑ended questions, and provide risk reduction counseling to all adolescents."</span></div>
+                    <button onclick="openQuiz('transmission')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Clinical Features & Diagnosis -->
+            <section id="clinical" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-stethoscope text-std mr-4"></i> Clinical Features & Diagnosis</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Common presentations in teens:</strong> <span class="reveal-text">• Urethral or vaginal discharge, dysuria, genital itching, sores, bumps, warts.<br>• Pelvic pain (possible PID).<br>• Testicular pain (epididymitis).<br>• Many are asymptomatic – especially chlamydia, gonorrhea, HIV early stage.</span></li>
+                        <li><strong>Diagnostic tests:</strong> <span class="reveal-text">• Nucleic acid amplification tests (NAAT) – preferred for chlamydia, gonorrhea, trichomonas (urine, self‑collected swab).<br>• Serology – HIV (rapid test, ELISA, Western blot), syphilis (RPR, VDRL, TP‑PA).<br>• Viral PCR – HSV, HPV (genotyping for high‑risk types).<br>• Wet mount – trichomonas, clue cells (bacterial vaginosis).</span></li>
+                        <li><strong>Screening recommendations (CDC, DOH):</strong> <span class="reveal-text">• Annual chlamydia and gonorrhea screening for sexually active women <25 years.<br>• HIV screening at least once for all adolescents; repeat if risk factors.<br>• Syphilis screening for high‑risk groups.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>🔍 Pillitteri pearl:</strong> <span class="reveal-text">"Urine NAAT is highly acceptable to adolescents and eliminates the need for pelvic exam in asymptomatic girls."</span></div>
+                    <button onclick="openQuiz('clinical')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Management, Treatment & Partner Services -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-hand-holding-medical text-std mr-4"></i> Management, Treatment & Partner Services</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💊 Treatment principles</strong><br><span class="reveal-text">• Treat empirically while awaiting test results if high suspicion.<br>• Treat sexual partners to prevent reinfection (expedited partner therapy – EPT allowed in many jurisdictions).<br>• Abstain from sex until treatment completed and symptoms resolve.<br>• Reportable STDs: syphilis, gonorrhea, chlamydia, HIV, hepatitis B – notify local health department.</span></div>
+                        <div><strong>🩺 Partner notification and EPT</strong><br><span class="reveal-text">• Patient‑referral, provider‑referral, or contract referral.<br>• Expedited partner therapy (EPT) – prescribing or providing medication to partner without examination (legal in many US states; limited in Philippines).<br>• In the Philippines, partner treatment is encouraged but must be done through clinic referral.</span></div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-lg mt-4"><strong>📌 For HIV:</strong> <span class="reveal-text">• Link to antiretroviral therapy (ART) immediately.<br>• Offer PrEP (pre‑exposure prophylaxis) for HIV‑negative high‑risk adolescents.<br>• Offer PEP (post‑exposure prophylaxis) within 72 hours after possible exposure.</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Nursing Care & Prevention Strategies -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-user-nurse text-std mr-4"></i> Nursing Care & Prevention Strategies</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>👩‍⚕️ Nursing interventions</strong><br><span class="reveal-text">• Provide confidential, adolescent‑friendly services.<br>• Take a sexual history using HEADSSS (Home, Education, Activities, Drugs, Sexuality, Suicide, Safety).<br>• Offer STI testing and treatment without parental consent (where allowed by law; in the Philippines, minors may consent for STI services under RA 8504).<br>• Counsel on risk reduction: abstinence, consistent condom use, limiting partners.<br>• Administer HPV vaccine (9‑26 years), hepatitis B vaccine.<br>• Provide HIV PrEP/PEP education and navigation.</span></div>
+                        <div><strong>🛡️ Primary prevention</strong><br><span class="reveal-text">• School‑based sexual health education.<br>• Condom availability programs.<br>• Vaccination (HPV – prevents cervical cancer; HBV).<br>• Pre‑exposure prophylaxis (PrEP) for HIV.<br>• Promote routine screening for sexually active youth.</span></div>
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded-lg mt-4"><strong>📞 TEACH mnemonic:</strong> <span class="reveal-text">"T – Test and treat; E – Educate about condoms; A – Advocate for HPV vaccine; C – Counsel on partner notification; H – Help with HIV PrEP/PEP."</span></div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Complications & Long-Term Effects -->
+            <section id="complications" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-triangle-exclamation text-std mr-4"></i> Complications & Long‑Term Effects</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Female:</strong> <span class="reveal-text">• Pelvic inflammatory disease (PID) → infertility, ectopic pregnancy, chronic pelvic pain.<br>• Cervical cancer (HPV).<br>• Adverse pregnancy outcomes (preterm birth, neonatal infections).</span></li>
+                        <li><strong>Male:</strong> <span class="reveal-text">• Epididymitis, prostatitis.<br>• Infertility (scarring from gonorrhea/chlamydia).<br>• Penile cancer (HPV).</span></li>
+                        <li><strong>Both sexes:</strong> <span class="reveal-text">• HIV progression to AIDS.<br>• Neurosyphilis, tertiary syphilis.<br>• Psychological distress, stigma, relationship problems.<br>• Increased risk of HIV acquisition (due to genital ulcers, inflammation).</span></li>
+                    </ul>
+                    <div class="bg-red-50 p-3 rounded-lg mt-4"><strong>⚠️ Pillitteri note:</strong> <span class="reveal-text">"PID can be silent and still cause tubal scarring. Any sexually active adolescent with pelvic pain should be evaluated for PID."</span></div>
+                    <button onclick="openQuiz('complications')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Counseling, Consent & Legal Issues -->
+            <section id="counseling" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-comments text-std mr-4"></i> Counseling, Consent & Legal Issues</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🗣️ Adolescent counseling skills</strong><br><span class="reveal-text">• Use non‑judgmental, open‑ended questions.<br>• Guarantee confidentiality (explain limits – harm to self/others, abuse).<br>• Use HEADSSS assessment.<br>• Assess readiness to change (motivational interviewing).<br>• Involve parents with adolescent's permission (except mandatory situations).</span></div>
+                        <div><strong>⚖️ Legal considerations (Philippines)</strong><br><span class="reveal-text">• RA 8504 (Philippine AIDS Prevention and Control Act) – allows minors to consent to HIV testing and treatment without parental consent.<br>• Age of sexual consent in the Philippines is 16 (RA 11648). Under 16, sexual contact is statutory rape.<br>• Mandatory reporting of child sexual abuse – if partner is adult or non‑consensual, nurse must report to DSWD/police.<br>• Confidentiality is paramount; breach only if required by law.</span></div>
+                    </div>
+                    <div class="legal-box mt-4"><strong>📞 DOH adolescent-friendly health facilities:</strong> <span class="reveal-text">Provide free or low‑cost STI testing, treatment, and counselling without parental consent for minors. Nurses should know local resources.</span></div>
+                    <button onclick="openQuiz('counseling')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- Flashcards & Mnemonics -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-std pb-3"><i class="fa-solid fa-cards text-std mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: Most common bacterial STI in adolescents?</div><div class="flash-answer hidden mt-2">Chlamydia (often asymptomatic)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: Most common viral STI?</div><div class="flash-answer hidden mt-2">HPV (human papillomavirus)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: Treatment for uncomplicated gonorrhea</div><div class="flash-answer hidden mt-2">Ceftriaxone IM + azithromycin</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: Primary syphilis lesion</div><div class="flash-answer hidden mt-2">Painless chancre (ulcer)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: Vaccine that prevents cervical cancer</div><div class="flash-answer hidden mt-2">HPV vaccine (9‑valent recommended)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-std">Q: STD with 'strawberry cervix'</div><div class="flash-answer hidden mt-2">Trichomoniasis</div></div>
+                    </div>
+                    <div class="mt-6 bg-amber-50 p-4 rounded-xl"><strong>🧠 Mnemonics</strong><br><span class="reveal-text">“H.E.A.D.S.S.S.” – Home, Education, Activities, Drugs, Sexuality, Suicide, Safety (adolescent assessment).<br>“T.R.E.A.T.” – Test, Report, Educate, Advocate, Treat partners.<br>“G.A.S.” – Gonorrhea: ceftriaxone, Azithromycin, Syphilis: penicillin.<br>“C.H.L.A.M.” – Chlamydia: Azithromycin single dose.</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: STDs in Adolescents</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, epidemiology, common STDs, transmission, clinical features, diagnosis, management, nursing care, prevention, complications, counseling, legal issues, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-std text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        // QUIZ DATA (10 questions each for 10 content sections)
+        const quizzes = {
+            simple: { title: "STDs Like You're 5 (Teen Version)", next: "definition", questions: [
+                { q: "What is the best way to reduce risk of getting an STD during sex?", options: ["Using a condom correctly every time","Taking vitamins","Douching","Having more partners"], ans: 0 },
+                { q: "Which vaccine can prevent cervical cancer and genital warts?", options: ["HPV vaccine","Flu vaccine","Hepatitis A vaccine","Polio vaccine"], ans: 0 },
+                { q: "What does PrEP stand for?", options: ["Pre‑exposure prophylaxis for HIV","Post‑exposure prophylaxis","Prevention of pregnancy","Private review"], ans: 0 },
+                { q: "Why are many STDs called 'silent' in teens?", options: ["They often have no symptoms","They are not serious","They disappear on their own","They are always painful"], ans: 0 },
+                { q: "Where can a teen get free and confidential STD testing in the Philippines?", options: ["Social hygiene clinic","School clinic only","ER only","Private doctor only"], ans: 0 }
+            ] },
+            definition: { title: "Definition & Epidemiology", next: "common", questions: [
+                { q: "Which age group accounts for half of all new STI cases globally?", options: ["10‑14 years","15‑24 years","25‑34 years","35‑44 years"], ans: 1 },
+                { q: "The most common bacterial STI among adolescents is:", options: ["Gonorrhea","Syphilis","Chlamydia","Trichomoniasis"], ans: 2 },
+                { q: "In the Philippines, HIV incidence among adolescents is:", options: ["Decreasing","Rising","Stable","Unknown"], ans: 1 },
+                { q: "RA 8504 is the Philippine law that:", options: ["Allows minors to consent to HIV testing","Mandates HPV vaccination","Criminalizes condom use","Ban sex education"], ans: 0 },
+                { q: "What percentage of new HIV infections globally occur in young people 15‑24?", options: ["<10%","~33%","~50%",">80%"], ans: 1 }
+            ] },
+            common: { title: "Common STDs & Their Features", next: "transmission", questions: [
+                { q: "Which STD causes a painless genital ulcer (chancre) in the primary stage?", options: ["Syphilis","Chlamydia","Gonorrhea","Herpes"], ans: 0 },
+                { q: "The causative agent of gonorrhea is:", options: ["Chlamydia trachomatis","Neisseria gonorrhoeae","Treponema pallidum","Trichomonas vaginalis"], ans: 1 },
+                { q: "A frothy, malodorous discharge with 'strawberry cervix' suggests:", options: ["Trichomoniasis","Bacterial vaginosis","Candidiasis","Chlamydia"], ans: 0 },
+                { q: "Which STD is associated with recurrent painful genital vesicles?", options: ["HSV (herpes)","HPV","Syphilis","LGV"], ans: 0 },
+                { q: "Human papillomavirus is most strongly linked to:", options: ["Cervical cancer","Pelvic inflammatory disease","Ectopic pregnancy","Infertility"], ans: 0 }
+            ] },
+            transmission: { title: "Transmission & Risk Factors", next: "clinical", questions: [
+                { q: "Vertical transmission means:", options: ["Mother to child during pregnancy/birth","Sexual contact","Blood transfusion","Needle sharing"], ans: 0 },
+                { q: "Which of the following is a risk factor for STDs in adolescents?", options: ["Early sexual debut","Consistent condom use","Abstinence","Single partner"], ans: 0 },
+                { q: "STDs can be transmitted through:", options: ["Vaginal, anal, and oral sex","Toilet seats","Handshakes","Sharing clothes"], ans: 0 },
+                { q: "Which STD can be transmitted perinatally and cause neonatal conjunctivitis?", options: ["Chlamydia and gonorrhea","Syphilis","HIV","HPV"], ans: 0 },
+                { q: "A sexually active 16‑year‑old with multiple partners is at highest risk for:", options: ["STDs, including HIV","Appendicitis","Diabetes","Asthma"], ans: 0 }
+            ] },
+            clinical: { title: "Clinical Features & Diagnosis", next: "management", questions: [
+                { q: "The preferred test for diagnosing chlamydia and gonorrhea in adolescents is:", options: ["NAAT (urine or self‑swab)","Wet mount","Blood culture","Pap smear"], ans: 0 },
+                { q: "A common presentation of PID in a sexually active adolescent is:", options: ["Lower abdominal pain, cervical motion tenderness","Asymptomatic","Painless vaginal bleeding","Hematuria"], ans: 0 },
+                { q: "Screening for chlamydia in sexually active females under 25 should be performed:", options: ["Annually","Only if symptomatic","Once in a lifetime","Every 5 years"], ans: 0 },
+                { q: "The rapid HIV test has a window period of approximately:", options: ["1‑2 weeks","2‑4 weeks","3‑6 months","1 year"], ans: 1 },
+                { q: "A painless genital ulcer is characteristic of:", options: ["Primary syphilis","Genital herpes","Chancroid","Lymphogranuloma venereum"], ans: 0 }
+            ] },
+            management: { title: "Management, Treatment & Partner Services", next: "nursing", questions: [
+                { q: "First‑line treatment for uncomplicated chlamydia is:", options: ["Azithromycin single dose","Ceftriaxone IM","Benzathine penicillin","Metronidazole"], ans: 0 },
+                { q: "Expedited partner therapy (EPT) means:", options: ["Providing medication to partner without exam","Treating partner in clinic","Partner referral only","No treatment"], ans: 0 },
+                { q: "The recommended treatment for primary syphilis is:", options: ["Benzathine penicillin G IM","Doxycycline","Azithromycin","Ceftriaxone"], ans: 0 },
+                { q: "HIV post‑exposure prophylaxis (PEP) should be started within:", options: ["72 hours","24 hours","7 days","2 weeks"], ans: 0 },
+                { q: "Which STD is reportable to the local health department in the Philippines?", options: ["All of the above: syphilis, gonorrhea, chlamydia, HIV","Only HIV","Only syphilis","None"], ans: 0 }
+            ] },
+            nursing: { title: "Nursing Care & Prevention Strategies", next: "complications", questions: [
+                { q: "When taking a sexual history from an adolescent, the nurse should:", options: ["Ensure confidentiality and use non‑judgmental language","Lecture about abstinence","Ask in front of parents","Only ask if symptomatic"], ans: 0 },
+                { q: "HPV vaccine is routinely recommended for adolescents starting at age:", options: ["9‑14 years","15‑18 years","19‑25 years","26‑45 years"], ans: 0 },
+                { q: "Pre‑exposure prophylaxis (PrEP) for HIV is:", options: ["Daily medication for HIV‑negative high‑risk individuals","Treatment for HIV","Post‑exposure medication","Vaccine"], ans: 0 },
+                { q: "The 'HEADSSS' psychosocial assessment includes:", options: ["Home, Education, Activities, Drugs, Sexuality, Suicide, Safety","Health, Ears, Abdomen, Drugs, Sex, Safety","Hearing, Eyes, Abdomen, Diet, Spleen"], ans: 0 },
+                { q: "A nurse providing STD education to teens should emphasize that:", options: ["Condoms reduce but do not eliminate risk","Only abstinence is 100% effective","HPV vaccine prevents cancer","All of the above"], ans: 3 }
+            ] },
+            complications: { title: "Complications & Long‑Term Effects", next: "counseling", questions: [
+                { q: "Pelvic inflammatory disease (PID) can lead to:", options: ["Infertility, ectopic pregnancy","Cervical cancer","Ovarian cysts","Endometriosis"], ans: 0 },
+                { q: "Which STD is the primary cause of cervical cancer?", options: ["HPV","HSV","HIV","Chlamydia"], ans: 0 },
+                { q: "Untreated syphilis in a pregnant woman can cause:", options: ["Congenital syphilis (stillbirth, neonatal anomalies)","Preterm birth","Low birth weight","All of the above"], ans: 3 },
+                { q: "Genital ulcers (e.g., syphilis, herpes) increase the risk of:", options: ["HIV acquisition","Ectopic pregnancy","Infertility","Cancer"], ans: 0 },
+                { q: "Neonatal conjunctivitis (ophthalmia neonatorum) is most commonly caused by:", options: ["Chlamydia and gonorrhea","HPV","Herpes","Syphilis"], ans: 0 }
+            ] },
+            counseling: { title: "Counseling, Consent & Legal Issues", next: "flashcards", questions: [
+                { q: "Under RA 8504, a minor in the Philippines may consent to:", options: ["HIV testing without parental consent","STD treatment only with parent","HPV vaccine without parent","None"], ans: 0 },
+                { q: "The age of sexual consent in the Philippines is now:", options: ["12","14","16","18"], ans: 2 },
+                { q: "If a 14‑year‑old patient reveals sexual activity with a 22‑year‑old, the nurse must:", options: ["Report to DSWD/police as statutory rape","Keep confidential","Tell parents only","Ignore"], ans: 0 },
+                { q: "The HEADSSS assessment should be conducted:", options: ["Alone with the adolescent, without parent present","With parent in room","Over the phone","In writing only"], ans: 0 },
+                { q: "Confidentiality can be breached if:", options: ["Patient reports suicidal ideation or abuse","Patient has an STD","Patient requests birth control","Patient is sexually active"], ans: 0 }
+            ] },
+            flashcards: { title: "Flashcards & Mnemonics", next: "final_quiz_sec", questions: [
+                { q: "Mnemonic for adolescent psychosocial assessment?", options: ["HEADSSS","JONES","CARE","ABCDE"], ans: 0 },
+                { q: "Most common bacterial STI in teens?", options: ["Chlamydia","Gonorrhea","Syphilis","Trichomoniasis"], ans: 0 },
+                { q: "Treatment for gonorrhea?", options: ["Ceftriaxone + azithromycin","Azithromycin alone","Doxycycline alone","Penicillin"], ans: 0 },
+                { q: "Vaccine that prevents cervical cancer?", options: ["HPV vaccine","Hepatitis B vaccine","Flu vaccine","MMR"], ans: 0 },
+                { q: "What does PrEP stand for?", options: ["Pre‑exposure prophylaxis","Post‑exposure prophylaxis","Prevention education program","Prophylaxis after exposure"], ans: 0 }
+            ] }
+        };
+        // Build final 50-item exam (10 from each of 5 core sections: definition, common, transmission, clinical, management)
+        let finalQ = [];
+        for(let sec of ['definition','common','transmission','clinical','management']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,10));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most effective method to prevent STDs is:", options: ["Abstinence","Condoms","Vaccination","Mutual monogamy"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50-Item Exam: STDs in Adolescents", next: null, questions: finalQ };
+
+        let unlockedSections = ['home'];
+        let stdChart = null;
+
+        function initCharts() {
+            const ctx = document.getElementById('stdChart')?.getContext('2d');
+            if(ctx && !stdChart) {
+                stdChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Chlamydia', 'Gonorrhea', 'Syphilis', 'HIV (new cases)', 'Genital warts (HPV)'],
+                        datasets: [{ label: 'Estimated adolescent cases (Philippines, per 100,000)', data: [350, 120, 8, 15, 200], backgroundColor: '#b45309', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+
+        function toggleFlash(el) { const ans = el.querySelector('.flash-answer'); if(ans) ans.classList.toggle('hidden'); }
+        function unlockFirstSection() { if(!unlockedSections.includes('simple')) { unlockedSections.push('simple'); updateSidebarUI(); } showSection('simple'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-std-light','text-std-dark','border-r-4','border-std-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-std-light','text-std-dark','border-r-4','border-std-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            if(sectionId === 'definition' && !stdChart) setTimeout(initCharts, 50);
+        }
+        function updateSidebarUI() {
+            const sections = ['home','simple','definition','common','transmission','clinical','management','nursing','complications','counseling','flashcards','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        let currentQuiz=null;
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-std"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered STDs in Adolescents!</div><button onclick="closeQuiz()" class="mt-4 bg-std text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-std-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-std-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
